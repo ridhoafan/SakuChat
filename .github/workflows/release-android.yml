@@ -1,0 +1,118 @@
+name: Release Android APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Nama tag rilis (contoh: v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build & Publish SakuChat APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.1'
+          channel: stable
+          cache: true
+
+      - name: Resolve tag name
+        id: meta
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ github.event.inputs.tag_name }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies
+        working-directory: flutter_app
+        run: flutter pub get
+
+      - name: Analyze & Test
+        working-directory: flutter_app
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Configure release keystore (if secrets are set)
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > flutter_app/android/app/upload-keystore.jks
+            cat <<EOF > flutter_app/android/key.properties
+          storePassword=${KEYSTORE_PASSWORD}
+          keyPassword=${KEY_PASSWORD}
+          keyAlias=${KEY_ALIAS}
+          storeFile=upload-keystore.jks
+          EOF
+            echo "Release keystore configured."
+          else
+            echo "::warning::Release keystore secrets not fully configured. Falling back to debug signing."
+          fi
+
+      - name: Build split-per-abi release APK (lightweight arm64-v8a)
+        working-directory: flutter_app
+        run: flutter build apk --release --split-per-abi --build-name="${{ steps.meta.outputs.version }}"
+
+      - name: Build universal release APK
+        working-directory: flutter_app
+        run: flutter build apk --release --build-name="${{ steps.meta.outputs.version }}"
+
+      - name: Prepare release artifacts & checksums
+        shell: bash
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          mkdir -p release_out
+          cp flutter_app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "release_out/SakuChat-${TAG}-arm64-v8a.apk"
+          cp flutter_app/build/app/outputs/flutter-apk/app-release.apk "release_out/SakuChat-${TAG}-universal.apk"
+          cd release_out
+          sha256sum *.apk > SHA256SUMS.txt
+          ls -lh
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: SakuChat ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          body: |
+            ### SakuChat ${{ steps.meta.outputs.tag }} (100% Offline)
+
+            Pilih file APK sesuai perangkat Android kamu:
+            - **`arm64-v8a.apk`** *(Disarankan — ukuran paling kecil)*: untuk hampir semua HP Android modern.
+            - **`universal.apk`**: kompatibel untuk semua arsitektur Android.
+
+            Data keuangan tetap tersimpan 100% lokal di HP (SQLite). Untuk update otomatis 1-tap langsung dari HP, tambahkan link repository ini ke aplikasi **Obtainium**.
+          files: |
+            release_out/SakuChat-${{ steps.meta.outputs.tag }}-arm64-v8a.apk
+            release_out/SakuChat-${{ steps.meta.outputs.tag }}-universal.apk
+            release_out/SHA256SUMS.txt

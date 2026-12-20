@@ -1,0 +1,602 @@
+[
+  {
+    "raw_text": "es krim 4rb",
+    "clean_text": "es krim",
+    "expected_type": "Pengeluaran",
+    "expected_type_confidence": 0.957576,
+    "expected_type_probs": {
+      "Pemasukan": 0.026263,
+      "Pengeluaran": 0.957576,
+      "Tabungan": 0.016161
+    },
+    "expected_category": "Makanan & Minuman",
+    "expected_category_confidence": 0.942084,
+    "expected_category_probs": {
+      "Belanja": 0.008536,
+      "Hiburan": 0.007258,
+      "Kesehatan": 0.006654,
+      "Lainnya": 0.006309,
+      "Makanan & Minuman": 0.942084,
+      "Pemasukan": 0.006956,
+      "Pendidikan": 0.005675,
+      "Tabungan": 0.004678,
+      "Tagihan": 0.005946,
+      "Transportasi": 0.005903
+    }
+  },
+  {
+    "raw_text": "gajian 100k",
+    "clean_text": "gajian",
+    "expected_type": "Pemasukan",
+    "expected_type_confidence": 0.925167,
+    "expected_type_probs": {
+      "Pemasukan": 0.925167,
+      "Pengeluaran": 0.06328,
+      "Tabungan": 0.011554
+    },
+    "expected_category": "Pemasukan",
+    "expected_category_confidence": 0.774238,
+    "expected_category_probs": {
+      "Belanja": 0.033828,
+      "Hiburan": 0.028035,
+      "Kesehatan": 0.025836,
+      "Lainnya": 0.024701,
+      "Makanan & Minuman": 0.036886,
+      "Pemasukan": 0.774238,
+      "Pendidikan": 0.02138,
+      "Tabungan": 0.014729,
+      "Tagihan": 0.017848,
+      "Transportasi": 0.022518
+    }
+  },
+  {
+    "raw_text": "nabung beli laptop 250rb",
+    "clean_text": "nabung beli laptop",
+    "expected_type": "Tabungan",
+    "expected_type_confidence": 0.992358,
+    "expected_type_probs": {
+      "Pemasukan": 0.001956,
+      "Pengeluaran": 0.005687,
+      "Tabungan": 0.992358
+    },
+    "expected_category": "Tabungan",
+    "expected_category_confidence": 0.973002,
+    "expected_category_probs": {
+      "Belanja": 0.00198,
+      "Hiburan": 0.003065,
+      "Kesehatan": 0.003222,
+      "Lainnya": 0.006577,
+      "Makanan & Minuman": 0.002966,
+      "Pemasukan": 0.001873,
+      "Pendidikan": 0.002987,
+      "Tabungan": 0.973002,
+      "Tagihan": 0.002199,
+      "Transportasi": 0.002129
+    }
+  },
+  {
+    "raw_text": "kopi 15rb",
+    "clean_text": "kopi",
+    "expected_type": "Pengeluaran",
+    "expected_type_confidence": 0.943337,
+    "expected_type_probs": {
+      "Pemasukan": 0.035282,
+      "Pengeluaran": 0.943337,
+      "Tabungan": 0.021381
+    },
+    "expected_category": "Makanan & Minuman",
+    "expected_category_confidence": 0.879595,
+    "expected_category_probs": {
+      "Belanja": 0.017854,
+      "Hiburan": 0.014554,
+      "Kesehatan": 0.014149,
+      "Lainnya": 0.013358,
+      "Makanan & Minuman": 0.879595,
+      "Pemasukan": 0.014289,
+      "Pendidikan": 0.011917,
+      "Tabungan": 0.009717,
+      "Tagihan": 0.012382,
+      "Transportasi": 0.012186
+    }
+  },
+  {
+    "raw_text": "parkir 2rb",
+    "clean_text": "parkir",
+    "expected_type": "Pengeluaran",
+    "expected_type_confidence": 0.966352,
+    "expected_type_probs": {
+      "Pemasukan": 0.021593,
+      "Pengeluaran": 0.966352,
+      "Tabungan": 0.012056
+    },
+    "expected_category": "Transportasi",
+    "expected_category_confidence": 0.967464,
+    "expected_category_probs": {
+      "Belanja": 0.00389,
+      "Hiburan": 0.003648,
+      "Kesehatan": 0.003598,
+      "Lainnya": 0.00341,
+      "Makanan & Minuman": 0.005411,
+      "Pemasukan": 0.004049,
+      "Pendidikan": 0.003056,
+      "Tabungan": 0.002556,
+      "Tagihan": 0.002916,
+      "Transportasi": 0.967464
+    }
+  },
+  {
+    "raw_text": "beli ayam geprek pedas 22rb",
+    "clean_text": "beli ayam geprek pedas",
+    "expected_type": "Pengeluaran",
+    "expected_type_confidence": 0.973225,
+    "expected_type_probs": {
+      "Pemasukan": 0.009533,
+      "Pengeluaran": 0.973225,
+      "Tabungan": 0.017242
+    },
+    "expected_category": "Makanan & Minuman",
+    "expected_category_confidence": 0.952818,
+    "expected_category_probs": {
+      "Belanja": 0.005806,
+      "Hiburan": 0.005693,
+      "Kesehatan": 0.006355,
+      "Lainnya": 0.006928,
+      "Makanan & Minuman": 0.952818,
+      "Pemasukan": 0.002742,
+      "Pendidikan": 0.005727,
+      "Tabungan": 0.004937,
+      "Tagihan": 0.004454,
+      "Transportasi": 0.004538
+    }
+  },
+  {
+    "raw_text": "isi bensin pertalite 30rb",
+    "clean_text": "isi bensin pertalite",
+    "expected_type": "Pengeluaran",
+    "expected_type_confidence": 0.95347,
+    "expected_type_probs": {
+      "Pemasukan": 0.022222,
+      "Pengeluaran": 0.95347,
+      "Tabungan": 0.024308
+    },
+    "expected_category": "Transportasi",
+    "expected_category_confidence": 0.951466,
+    "expected_category_probs": {
+      "Belanja": 0.005198,
+      "Hiburan": 0.004132,
+      "Kesehatan": 0.00429,
+      "Lainnya": 0.004295,
+      "Makanan & Minuman": 0.005766,
+      "Pemasukan": 0.004411,
+      "Pendidikan": 0.003844,
+      "Tabungan": 0.005518,
+      "Tagihan": 0.01108,
+      "Transportasi": 0.951466
+    }
+  },
+  {
+    "raw_text": "naik gojek ke kantor 18rb",
+    "clean_text": "naik gojek ke kantor",
+    "expected_type": "Pengeluaran",
+    "expected_type_confidence": 0.960037,
+    "expected_type_probs": {
+      "Pemasukan": 0.024181,
+      "Pengeluaran": 0.960037,
+      "Tabungan": 0.015782
+    },
+    "expected_category": "Transportasi",
+    "expected_category_confidence": 0.971614,
+    "expected_category_probs": {
+      "Belanja": 0.002247,
+      "Hiburan": 0.001943,
+      "Kesehatan": 0.00441,
+      "Lainnya": 0.005218,
+      "Makanan & Minuman": 0.003929,
+      "Pemasukan": 0.004398,
+      "Pendidikan": 0.001741,
+      "Tabungan": 0.002839,
+      "Tagihan": 0.001663,
+      "Transportasi": 0.971614
+    }
+  },
+  {
+    "raw_text": "bayar token listrik pln 100rb",
+    "clean_text": "bayar token listrik pln",
+    "expected_type": "Pengeluaran",
+    "expected_type_confidence": 0.980155,
+    "expected_type_probs": {
+      "Pemasukan": 0.012792,
+      "Pengeluaran": 0.980155,
+      "Tabungan": 0.007053
+    },
+    "expected_category": "Tagihan",
+    "expected_category_confidence": 0.934069,
+    "expected_category_probs": {
+      "Belanja": 0.009517,
+      "Hiburan": 0.007741,
+      "Kesehatan": 0.007976,
+      "Lainnya": 0.010695,
+      "Makanan & Minuman": 0.0072,
+      "Pemasukan": 0.004429,
+      "Pendidikan": 0.008914,
+      "Tabungan": 0.002873,
+      "Tagihan": 0.934069,
+      "Transportasi": 0.006585
+    }
+  },
+  {
+    "raw_text": "bayar kos bulanan 1.2jt",
+    "clean_text": "bayar kos bulanan",
+    "expected_type": "Pengeluaran",
+    "expected_type_confidence": 0.996327,
+    "expected_type_probs": {
+      "Pemasukan": 0.002381,
+      "Pengeluaran": 0.996327,
+      "Tabungan": 0.001292
+    },
+    "expected_category": "Tagihan",
+    "expected_category_confidence": 0.905029,
+    "expected_category_probs": {
+      "Belanja": 0.01883,
+      "Hiburan": 0.039961,
+      "Kesehatan": 0.00357,
+      "Lainnya": 0.005311,
+      "Makanan & Minuman": 0.002013,
+      "Pemasukan": 0.001991,
+      "Pendidikan": 0.005493,
+      "Tabungan": 0.001227,
+      "Tagihan": 0.905029,
+      "Transportasi": 0.016574
+    }
+  },
+  {
+    "raw_text": "belanja indomaret sabun dan sampo 45rb",
+    "clean_text": "belanja indomaret sabun dan sampo",
+    "expected_type": "Pengeluaran",
+    "expected_type_confidence": 0.959868,
+    "expected_type_probs": {
+      "Pemasukan": 0.025568,
+      "Pengeluaran": 0.959868,
+      "Tabungan": 0.014564
+    },
+    "expected_category": "Belanja",
+    "expected_category_confidence": 0.973683,
+    "expected_category_probs": {
+      "Belanja": 0.973683,
+      "Hiburan": 0.003023,
+      "Kesehatan": 0.002848,
+      "Lainnya": 0.002769,
+      "Makanan & Minuman": 0.003795,
+      "Pemasukan": 0.002987,
+      "Pendidikan": 0.002183,
+      "Tabungan": 0.002053,
+      "Tagihan": 0.002409,
+      "Transportasi": 0.004251
+    }
+  },
+  {
+    "raw_text": "nonton bioskop xxi 50rb",
+    "clean_text": "nonton bioskop xxi",
+    "expected_type": "Pengeluaran",
+    "expected_type_confidence": 0.955942,
+    "expected_type_probs": {
+      "Pemasukan": 0.027249,
+      "Pengeluaran": 0.955942,
+      "Tabungan": 0.01681
+    },
+    "expected_category": "Hiburan",
+    "expected_category_confidence": 0.934778,
+    "expected_category_probs": {
+      "Belanja": 0.009633,
+      "Hiburan": 0.934778,
+      "Kesehatan": 0.007428,
+      "Lainnya": 0.00713,
+      "Makanan & Minuman": 0.009784,
+      "Pemasukan": 0.007497,
+      "Pendidikan": 0.00632,
+      "Tabungan": 0.005169,
+      "Tagihan": 0.006336,
+      "Transportasi": 0.005925
+    }
+  },
+  {
+    "raw_text": "beli obat flu di apotek 35rb",
+    "clean_text": "beli obat flu di apotek",
+    "expected_type": "Pengeluaran",
+    "expected_type_confidence": 0.988464,
+    "expected_type_probs": {
+      "Pemasukan": 0.003727,
+      "Pengeluaran": 0.988464,
+      "Tabungan": 0.007809
+    },
+    "expected_category": "Kesehatan",
+    "expected_category_confidence": 0.994284,
+    "expected_category_probs": {
+      "Belanja": 0.001002,
+      "Hiburan": 0.000633,
+      "Kesehatan": 0.994284,
+      "Lainnya": 0.000503,
+      "Makanan & Minuman": 0.000942,
+      "Pemasukan": 0.000332,
+      "Pendidikan": 0.000577,
+      "Tabungan": 0.00076,
+      "Tagihan": 0.000491,
+      "Transportasi": 0.000475
+    }
+  },
+  {
+    "raw_text": "print tugas dan fotokopi 12rb",
+    "clean_text": "print tugas dan fotokopi",
+    "expected_type": "Pengeluaran",
+    "expected_type_confidence": 0.967126,
+    "expected_type_probs": {
+      "Pemasukan": 0.020613,
+      "Pengeluaran": 0.967126,
+      "Tabungan": 0.012261
+    },
+    "expected_category": "Pendidikan",
+    "expected_category_confidence": 0.960419,
+    "expected_category_probs": {
+      "Belanja": 0.00539,
+      "Hiburan": 0.004694,
+      "Kesehatan": 0.004258,
+      "Lainnya": 0.003978,
+      "Makanan & Minuman": 0.006127,
+      "Pemasukan": 0.004513,
+      "Pendidikan": 0.960419,
+      "Tabungan": 0.003038,
+      "Tagihan": 0.003795,
+      "Transportasi": 0.003787
+    }
+  },
+  {
+    "raw_text": "bayar laundry kiloan 25rb",
+    "clean_text": "bayar laundry kiloan",
+    "expected_type": "Pengeluaran",
+    "expected_type_confidence": 0.968642,
+    "expected_type_probs": {
+      "Pemasukan": 0.02035,
+      "Pengeluaran": 0.968642,
+      "Tabungan": 0.011007
+    },
+    "expected_category": "Lainnya",
+    "expected_category_confidence": 0.889002,
+    "expected_category_probs": {
+      "Belanja": 0.017211,
+      "Hiburan": 0.014713,
+      "Kesehatan": 0.012596,
+      "Lainnya": 0.889002,
+      "Makanan & Minuman": 0.013626,
+      "Pemasukan": 0.008625,
+      "Pendidikan": 0.013856,
+      "Tabungan": 0.005539,
+      "Tagihan": 0.013191,
+      "Transportasi": 0.011642
+    }
+  },
+  {
+    "raw_text": "potong rambut barbershop 40rb",
+    "clean_text": "potong rambut barbershop",
+    "expected_type": "Pengeluaran",
+    "expected_type_confidence": 0.946,
+    "expected_type_probs": {
+      "Pemasukan": 0.034205,
+      "Pengeluaran": 0.946,
+      "Tabungan": 0.019795
+    },
+    "expected_category": "Lainnya",
+    "expected_category_confidence": 0.935804,
+    "expected_category_probs": {
+      "Belanja": 0.00961,
+      "Hiburan": 0.007876,
+      "Kesehatan": 0.006015,
+      "Lainnya": 0.935804,
+      "Makanan & Minuman": 0.010174,
+      "Pemasukan": 0.007571,
+      "Pendidikan": 0.005554,
+      "Tabungan": 0.005013,
+      "Tagihan": 0.00637,
+      "Transportasi": 0.006013
+    }
+  },
+  {
+    "raw_text": "dapat bonus proyek freelance 2jt",
+    "clean_text": "dapat bonus proyek freelance",
+    "expected_type": "Pemasukan",
+    "expected_type_confidence": 0.992883,
+    "expected_type_probs": {
+      "Pemasukan": 0.992883,
+      "Pengeluaran": 0.005033,
+      "Tabungan": 0.002084
+    },
+    "expected_category": "Pemasukan",
+    "expected_category_confidence": 0.965826,
+    "expected_category_probs": {
+      "Belanja": 0.004869,
+      "Hiburan": 0.004177,
+      "Kesehatan": 0.003937,
+      "Lainnya": 0.003662,
+      "Makanan & Minuman": 0.005262,
+      "Pemasukan": 0.965826,
+      "Pendidikan": 0.003286,
+      "Tabungan": 0.002519,
+      "Tagihan": 0.002987,
+      "Transportasi": 0.003474
+    }
+  },
+  {
+    "raw_text": "cashback shopee 15rb",
+    "clean_text": "cashback shopee",
+    "expected_type": "Pemasukan",
+    "expected_type_confidence": 0.950202,
+    "expected_type_probs": {
+      "Pemasukan": 0.950202,
+      "Pengeluaran": 0.041911,
+      "Tabungan": 0.007887
+    },
+    "expected_category": "Pemasukan",
+    "expected_category_confidence": 0.842828,
+    "expected_category_probs": {
+      "Belanja": 0.068382,
+      "Hiburan": 0.012232,
+      "Kesehatan": 0.010991,
+      "Lainnya": 0.010791,
+      "Makanan & Minuman": 0.01559,
+      "Pemasukan": 0.842828,
+      "Pendidikan": 0.008544,
+      "Tabungan": 0.007966,
+      "Tagihan": 0.012595,
+      "Transportasi": 0.01008
+    }
+  },
+  {
+    "raw_text": "sisihin buat dana darurat 300rb",
+    "clean_text": "sisihin buat dana darurat",
+    "expected_type": "Tabungan",
+    "expected_type_confidence": 0.985308,
+    "expected_type_probs": {
+      "Pemasukan": 0.005185,
+      "Pengeluaran": 0.009507,
+      "Tabungan": 0.985308
+    },
+    "expected_category": "Tabungan",
+    "expected_category_confidence": 0.946766,
+    "expected_category_probs": {
+      "Belanja": 0.009558,
+      "Hiburan": 0.004521,
+      "Kesehatan": 0.006567,
+      "Lainnya": 0.009316,
+      "Makanan & Minuman": 0.006879,
+      "Pemasukan": 0.006103,
+      "Pendidikan": 0.003572,
+      "Tabungan": 0.946766,
+      "Tagihan": 0.003313,
+      "Transportasi": 0.003407
+    }
+  },
+  {
+    "raw_text": "top up bibit reksadana 500rb",
+    "clean_text": "top up bibit reksadana",
+    "expected_type": "Tabungan",
+    "expected_type_confidence": 0.965407,
+    "expected_type_probs": {
+      "Pemasukan": 0.008747,
+      "Pengeluaran": 0.025845,
+      "Tabungan": 0.965407
+    },
+    "expected_category": "Tabungan",
+    "expected_category_confidence": 0.778208,
+    "expected_category_probs": {
+      "Belanja": 0.013239,
+      "Hiburan": 0.053951,
+      "Kesehatan": 0.011899,
+      "Lainnya": 0.011557,
+      "Makanan & Minuman": 0.014776,
+      "Pemasukan": 0.013457,
+      "Pendidikan": 0.010188,
+      "Tabungan": 0.778208,
+      "Tagihan": 0.045632,
+      "Transportasi": 0.047094
+    }
+  },
+  {
+    "raw_text": "nabung emas pegadaian 150rb",
+    "clean_text": "nabung emas pegadaian",
+    "expected_type": "Tabungan",
+    "expected_type_confidence": 0.992967,
+    "expected_type_probs": {
+      "Pemasukan": 0.002749,
+      "Pengeluaran": 0.004284,
+      "Tabungan": 0.992967
+    },
+    "expected_category": "Tabungan",
+    "expected_category_confidence": 0.970143,
+    "expected_category_probs": {
+      "Belanja": 0.00428,
+      "Hiburan": 0.00362,
+      "Kesehatan": 0.002991,
+      "Lainnya": 0.002772,
+      "Makanan & Minuman": 0.0049,
+      "Pemasukan": 0.003034,
+      "Pendidikan": 0.002779,
+      "Tabungan": 0.970143,
+      "Tagihan": 0.002837,
+      "Transportasi": 0.002644
+    }
+  },
+  {
+    "raw_text": "bayar cicilan motor 800rb",
+    "clean_text": "bayar cicilan motor",
+    "expected_type": "Pengeluaran",
+    "expected_type_confidence": 0.987528,
+    "expected_type_probs": {
+      "Pemasukan": 0.006081,
+      "Pengeluaran": 0.987528,
+      "Tabungan": 0.006391
+    },
+    "expected_category": "Tagihan",
+    "expected_category_confidence": 0.841445,
+    "expected_category_probs": {
+      "Belanja": 0.013269,
+      "Hiburan": 0.009481,
+      "Kesehatan": 0.011969,
+      "Lainnya": 0.01564,
+      "Makanan & Minuman": 0.009289,
+      "Pemasukan": 0.005638,
+      "Pendidikan": 0.014906,
+      "Tabungan": 0.00693,
+      "Tagihan": 0.841445,
+      "Transportasi": 0.071434
+    }
+  },
+  {
+    "raw_text": "periksa dokter gigi 200rb",
+    "clean_text": "periksa dokter gigi",
+    "expected_type": "Pengeluaran",
+    "expected_type_confidence": 0.962738,
+    "expected_type_probs": {
+      "Pemasukan": 0.023948,
+      "Pengeluaran": 0.962738,
+      "Tabungan": 0.013314
+    },
+    "expected_category": "Kesehatan",
+    "expected_category_confidence": 0.916833,
+    "expected_category_probs": {
+      "Belanja": 0.019517,
+      "Hiburan": 0.008543,
+      "Kesehatan": 0.916833,
+      "Lainnya": 0.010362,
+      "Makanan & Minuman": 0.010686,
+      "Pemasukan": 0.008269,
+      "Pendidikan": 0.006553,
+      "Tabungan": 0.005418,
+      "Tagihan": 0.006969,
+      "Transportasi": 0.00685
+    }
+  },
+  {
+    "raw_text": "daftar bootcamp kelas online 450rb",
+    "clean_text": "daftar bootcamp kelas online",
+    "expected_type": "Pengeluaran",
+    "expected_type_confidence": 0.973024,
+    "expected_type_probs": {
+      "Pemasukan": 0.016591,
+      "Pengeluaran": 0.973024,
+      "Tabungan": 0.010385
+    },
+    "expected_category": "Pendidikan",
+    "expected_category_confidence": 0.963732,
+    "expected_category_probs": {
+      "Belanja": 0.009244,
+      "Hiburan": 0.003567,
+      "Kesehatan": 0.003304,
+      "Lainnya": 0.003095,
+      "Makanan & Minuman": 0.004524,
+      "Pemasukan": 0.003392,
+      "Pendidikan": 0.963732,
+      "Tabungan": 0.002416,
+      "Tagihan": 0.002922,
+      "Transportasi": 0.003803
+    }
+  }
+]
