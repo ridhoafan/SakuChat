@@ -186,6 +186,7 @@ class PredictionSources {
   static const String ruleOverride = 'rule_override';
   static const String userCorrected = 'user_corrected';
   static const String recurring = 'recurring';
+  static const String qrisShare = 'qris_share';
 
   static String labelFor(String source) {
     switch (source) {
@@ -197,6 +198,8 @@ class PredictionSources {
         return 'Aturan Cerdas';
       case recurring:
         return 'Rutin';
+      case qrisShare:
+        return 'Struk QRIS';
       case mlModel:
       default:
         return 'AI Offline';

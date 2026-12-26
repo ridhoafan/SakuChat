@@ -15,6 +15,8 @@ import 'providers/dictionary_provider.dart';
 import 'providers/finance_provider.dart';
 import 'providers/recurring_provider.dart';
 import 'providers/theme_provider.dart';
+import 'providers/update_provider.dart';
+import 'services/native_bridge.dart';
 import 'ui/screens/chat_screen.dart';
 
 void main() {
@@ -48,6 +50,7 @@ class _SakuChatAppState extends State<SakuChatApp> {
   late final FinanceProvider _financeProvider;
   late final DictionaryProvider _dictionaryProvider;
   late final ChatProvider _chatProvider;
+  late final UpdateProvider _updateProvider;
   Future<TfidfClassifier>? _modelFuture;
 
   @override
@@ -59,6 +62,7 @@ class _SakuChatAppState extends State<SakuChatApp> {
     _recurringProvider = RecurringProvider(widget.repository);
     _financeProvider = FinanceProvider(widget.repository);
     _dictionaryProvider = DictionaryProvider(widget.repository);
+    _updateProvider = UpdateProvider(widget.repository);
 
     final engine = SakuChatEngine(
       classifier: widget.classifier,
@@ -112,6 +116,15 @@ class _SakuChatAppState extends State<SakuChatApp> {
         _categoryProvider.refresh(),
         _recurringProvider.refreshDueOnly(),
       ]);
+
+      // Handle any QRIS/bank receipt shared during cold-start
+      final initialShare = await NativeBridge.getInitialShare();
+      if (initialShare != null) {
+        await _chatProvider.handleSharedReceipt(initialShare);
+      }
+
+      // Non-blocking silent update check (max 1x/24h on Android, 0ms startup impact)
+      _updateProvider.initAndCheckSilentlyIfDue();
     } catch (e, st) {
       debugPrint('Bootstrap error: $e\n$st');
     }
@@ -126,6 +139,7 @@ class _SakuChatAppState extends State<SakuChatApp> {
 
   @override
   void dispose() {
+    NativeBridge.setShareListener(null);
     _chatProvider.dispose();
     _financeProvider.dispose();
     _dictionaryProvider.dispose();
@@ -133,6 +147,7 @@ class _SakuChatAppState extends State<SakuChatApp> {
     _budgetProvider.dispose();
     _recurringProvider.dispose();
     _themeProvider.dispose();
+    _updateProvider.dispose();
     super.dispose();
   }
 
@@ -147,6 +162,7 @@ class _SakuChatAppState extends State<SakuChatApp> {
         ChangeNotifierProvider.value(value: _financeProvider),
         ChangeNotifierProvider.value(value: _dictionaryProvider),
         ChangeNotifierProvider.value(value: _chatProvider),
+        ChangeNotifierProvider.value(value: _updateProvider),
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, themeProvider, _) => MaterialApp(

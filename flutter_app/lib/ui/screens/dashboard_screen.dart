@@ -877,7 +877,11 @@ class _TrendBarPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: DateFormatter.formatShortMonth(pt.month.month),
-          style: TextStyle(fontSize: 10.5, color: labelColor),
+          style: TextStyle(
+            fontFamily: 'Roboto',
+            fontSize: 10.5,
+            color: labelColor,
+          ),
         ),
         textDirection: TextDirection.ltr,
       )..layout();

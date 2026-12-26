@@ -93,6 +93,7 @@ class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
+          fontFamily: 'Roboto',
           color: inkPrimary,
           fontSize: 17,
           fontWeight: FontWeight.w800,
@@ -168,6 +169,7 @@ class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
+          fontFamily: 'Roboto',
           color: darkInkPrimary,
           fontSize: 17,
           fontWeight: FontWeight.w800,

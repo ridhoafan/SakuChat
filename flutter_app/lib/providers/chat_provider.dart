@@ -4,6 +4,7 @@ import '../core/constants.dart';
 import '../core/formatters.dart';
 import '../data/sakuchat_repository.dart';
 import '../domain/models.dart';
+import '../nlp/qris_receipt_parser.dart';
 import '../nlp/sakuchat_engine.dart';
 import '../nlp/text_normalizer.dart';
 import '../nlp/tfidf_classifier.dart';
@@ -250,6 +251,190 @@ class ChatProvider extends ChangeNotifier {
         _transactionsByBotMessage = {
           ..._transactionsByBotMessage,
           botMsg.id!: savedTxs,
+        };
+      }
+
+      await _onDataMutated();
+      return SendMessageOutcome(
+        createdTransactionIds: createdIds,
+        budgetAlerts: budgetAlerts,
+      );
+    } finally {
+      _isSending = false;
+      notifyListeners();
+    }
+  }
+
+  /// Seamless Android Share Sheet handler for QRIS / bank receipts (image OCR or text).
+  Future<SendMessageOutcome> handleSharedReceipt(
+    Map<String, dynamic> payload, {
+    DateTime? now,
+  }) async {
+    final kind = (payload['kind'] as String?) ?? 'text';
+    final text = ((payload['text'] as String?) ?? '').trim();
+    final error = (payload['error'] as String?)?.trim();
+    final currentTime = now ?? DateTime.now();
+
+    if (kind == 'ocr_error' || text.isEmpty) {
+      final botMsg = await _repository.insertChatMessage(
+        ChatMessage(
+          sender: 'bot',
+          messageType: 'help',
+          textContent: error ??
+              'Struk tidak terbaca. Coba ketik nominalnya langsung di chat ya (mis. "kopi 15rb").',
+          createdAt: currentTime,
+        ),
+      );
+      _messages = [..._messages, botMsg];
+      notifyListeners();
+      return const SendMessageOutcome();
+    }
+
+    final receipt = QrisReceiptParser.parse(text);
+    if (receipt == null) {
+      // If user shared plain text like "kopi 15rb", process via normal chat engine
+      if (kind == 'text') {
+        return sendMessage(text, now: currentTime);
+      }
+      final botMsg = await _repository.insertChatMessage(
+        ChatMessage(
+          sender: 'bot',
+          messageType: 'help',
+          textContent:
+              'Struk berhasil dipindai, tapi nominal total belum ditemukan.\n'
+              'Silakan ketik transaksi singkat langsung di chat ya.',
+          createdAt: currentTime,
+        ),
+      );
+      _messages = [..._messages, botMsg];
+      notifyListeners();
+      return const SendMessageOutcome();
+    }
+
+    _isSending = true;
+    notifyListeners();
+    try {
+      final userMsg = await _repository.insertChatMessage(
+        ChatMessage(
+          sender: 'user',
+          messageType: 'text',
+          textContent:
+              'Struk dibagikan · ${receipt.displayNote} (${RupiahFormatter.format(receipt.amount)})',
+          createdAt: currentTime,
+        ),
+      );
+
+      final normalized = receipt.normalizedForNlp;
+      String txType = receipt.isIncome
+          ? TransactionTypes.income
+          : TransactionTypes.expense;
+      String category =
+          receipt.isIncome ? AppCategories.income : AppCategories.other;
+      double typeConf = 1.0;
+      double catConf = 0.0;
+      bool needsReview = false;
+      String source = PredictionSources.qrisShare;
+      List<String> suggestions = const [];
+
+      final dictHit = await _repository.findBestDictionaryMatch(normalized);
+      if (dictHit != null && TransactionTypes.all.contains(dictHit.type)) {
+        txType = dictHit.type;
+        category = dictHit.category;
+        catConf = 1.0;
+        source = PredictionSources.userDictionary;
+        if (dictHit.id != null) {
+          await _repository.incrementDictionaryUsage(dictHit.id!);
+        }
+      } else if (!receipt.isIncome) {
+        final clf = await _engine.getClassifier();
+        final mlRes = clf.classify(normalized);
+        category = mlRes.category == AppCategories.income
+            ? AppCategories.other
+            : mlRes.category;
+        catConf = mlRes.categoryConfidence;
+        needsReview = mlRes.needsReview;
+        suggestions = mlRes.topCategorySuggestions;
+      } else {
+        catConf = 1.0;
+      }
+
+      var botText = receipt.sourceApp != null
+          ? 'Struk ${receipt.sourceApp} otomatis tercatat:'
+          : 'Struk QRIS otomatis tercatat:';
+
+      final botMsg = await _repository.insertChatMessage(
+        ChatMessage(
+          sender: 'bot',
+          messageType: 'transaction_card',
+          textContent: botText,
+          createdAt: currentTime.add(const Duration(milliseconds: 5)),
+        ),
+      );
+
+      final saved = await _repository.insertTransaction(
+        TransactionItem(
+          userMessageId: userMsg.id,
+          botMessageId: botMsg.id,
+          rawText: '${receipt.displayNote} ${receipt.amount}',
+          normalizedText: normalized,
+          note: receipt.displayNote,
+          type: txType,
+          category: category,
+          amount: receipt.amount,
+          transactionDate: currentTime,
+          predictionSource: source,
+          typeConfidence: typeConf,
+          categoryConfidence: catConf,
+          needsReview: needsReview,
+          createdAt: currentTime,
+          updatedAt: currentTime,
+          suggestedCategories: suggestions,
+        ),
+      );
+
+      final createdIds = <int>[];
+      if (saved.id != null) {
+        createdIds.add(saved.id!);
+        if (suggestions.isNotEmpty) {
+          _transientSuggestions[saved.id!] = suggestions;
+        }
+      }
+
+      // Check monthly budget alert
+      final budgetAlerts = <BudgetAlert>[];
+      var finalBotMsg = botMsg;
+      if (saved.type == TransactionTypes.expense) {
+        final budget = await _repository.getBudgetForCategory(
+          saved.category,
+          saved.transactionDate,
+        );
+        if (budget != null && (budget.isWarning || budget.isExceeded)) {
+          final alert = BudgetAlert(
+            category: budget.category,
+            spentAmount: budget.spentAmount,
+            monthlyLimit: budget.monthlyLimit,
+            isExceeded: budget.isExceeded,
+          );
+          budgetAlerts.add(alert);
+          final prefix = alert.isExceeded
+              ? 'Melebihi anggaran!'
+              : 'Anggaran hampir habis:';
+          final enriched =
+              '$botText\n\n$prefix ${alert.category} ${alert.percentage}% '
+              '(${RupiahFormatter.format(alert.spentAmount)} / '
+              '${RupiahFormatter.format(alert.monthlyLimit)})';
+          finalBotMsg = botMsg.copyWith(textContent: enriched);
+          if (botMsg.id != null) {
+            await _repository.updateChatMessageText(botMsg.id!, enriched);
+          }
+        }
+      }
+
+      _messages = [..._messages, userMsg, finalBotMsg];
+      if (botMsg.id != null) {
+        _transactionsByBotMessage = {
+          ..._transactionsByBotMessage,
+          botMsg.id!: [saved.copyWith(suggestedCategories: suggestions)],
         };
       }
 

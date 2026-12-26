@@ -64,3 +64,8 @@ android {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Unbundled Google Play Services ML Kit OCR (~150 KB APK overhead, 100% on-device offline)
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
+}

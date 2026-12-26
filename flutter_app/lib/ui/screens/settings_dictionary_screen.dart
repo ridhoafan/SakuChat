@@ -21,6 +21,8 @@ import '../../providers/dictionary_provider.dart';
 import '../../providers/finance_provider.dart';
 import '../../providers/recurring_provider.dart';
 import '../../providers/theme_provider.dart';
+import '../../providers/update_provider.dart';
+import '../widgets/update_dialog.dart';
 import 'budgets_screen.dart';
 import 'custom_categories_screen.dart';
 import 'recurring_rules_screen.dart';
@@ -52,6 +54,7 @@ class _SettingsDictionaryScreenState extends State<SettingsDictionaryScreen> {
     final dictProvider = context.watch<DictionaryProvider>();
     final chatProvider = context.watch<ChatProvider>();
     final themeProvider = context.watch<ThemeProvider>();
+    final updateProvider = context.watch<UpdateProvider>();
     final meta = _loadedMeta ?? chatProvider.modelMetadata;
 
     return Scaffold(
@@ -341,6 +344,62 @@ class _SettingsDictionaryScreenState extends State<SettingsDictionaryScreen> {
                   onTap: () => _exportCsv(context),
                 ),
               ],
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          // In-App Update Section
+          Text(
+            'Update Aplikasi',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: AppTheme.inkPrimaryOf(context),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: Icon(
+                Icons.system_update_rounded,
+                color: updateProvider.hasUpdate
+                    ? AppTheme.primaryTextOf(context)
+                    : null,
+              ),
+              title: Text(
+                updateProvider.hasUpdate
+                    ? 'Versi ${updateProvider.availableRelease!.tagName} tersedia'
+                    : 'SakuChat v${updateProvider.currentVersion}',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: Text(
+                updateProvider.statusMessage ??
+                    'Cek rilis terbaru langsung dari GitHub Releases (data lokal tetap aman).',
+                style: const TextStyle(fontSize: 12),
+              ),
+              trailing: updateProvider.isChecking
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : FilledButton.tonal(
+                      onPressed: () async {
+                        if (updateProvider.hasUpdate) {
+                          await showUpdateDialog(context);
+                          return;
+                        }
+                        final rel =
+                            await context.read<UpdateProvider>().checkNow();
+                        if (rel != null && context.mounted) {
+                          await showUpdateDialog(context);
+                        }
+                      },
+                      child: Text(
+                        updateProvider.hasUpdate ? 'Pasang' : 'Cek',
+                      ),
+                    ),
             ),
           ),
 

@@ -9,7 +9,11 @@ import '../../domain/models.dart';
 import '../../providers/chat_provider.dart';
 import '../../providers/finance_provider.dart';
 import '../../providers/recurring_provider.dart';
+import '../../providers/update_provider.dart';
+import '../../services/app_updater_service.dart';
+import '../../services/native_bridge.dart';
 import '../widgets/transaction_card.dart';
+import '../widgets/update_dialog.dart';
 import 'dashboard_screen.dart';
 import 'settings_dictionary_screen.dart';
 
@@ -48,6 +52,34 @@ class _ChatScreenState extends State<ChatScreen> {
   void initState() {
     super.initState();
     _scrollCtrl.addListener(_onScroll);
+    NativeBridge.setShareListener(_onWarmShareReceived);
+  }
+
+  Future<void> _onWarmShareReceived(Map<String, dynamic> payload) async {
+    if (!mounted) return;
+    HapticFeedback.lightImpact();
+    final chatProvider = context.read<ChatProvider>();
+    final outcome = await chatProvider.handleSharedReceipt(payload);
+    _scrollToBottom();
+    if (!mounted || outcome.createdTransactionIds.isEmpty) return;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 5),
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(12, 0, 12, 74),
+          content: const Text('Struk QRIS otomatis tercatat.'),
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () {
+              HapticFeedback.selectionClick();
+              chatProvider.undoTransactionIds(outcome.createdTransactionIds);
+            },
+          ),
+        ),
+      );
   }
 
   void _onScroll() {
@@ -190,6 +222,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     Text(
                       'Offline · Siap catat',
                       style: TextStyle(
+                        fontFamily: 'Roboto',
                         fontSize: 10.5,
                         fontWeight: FontWeight.w500,
                         color: AppTheme.inkSecondaryOf(context),
@@ -247,6 +280,21 @@ class _ChatScreenState extends State<ChatScreen> {
                 setState(() => _balanceExpanded = !_balanceExpanded);
               },
             ),
+          ),
+
+          // Surgical rebuild: Subtle In-App Update pill banner when a newer GitHub Release is available
+          Selector<UpdateProvider, ({bool show, AppReleaseInfo? release})>(
+            selector: (_, u) => (show: u.showBanner, release: u.availableRelease),
+            builder: (context, data, _) {
+              if (!data.show || data.release == null) {
+                return const SizedBox.shrink();
+              }
+              return _UpdateAvailableBanner(
+                release: data.release!,
+                onTap: () => showUpdateDialog(context),
+                onDismiss: () => context.read<UpdateProvider>().dismissBanner(),
+              );
+            },
           ),
 
           // Surgical rebuild: Due recurring banner
@@ -453,6 +501,67 @@ class _ChatScreenState extends State<ChatScreen> {
               },
               onSend: _send,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _UpdateAvailableBanner extends StatelessWidget {
+  final AppReleaseInfo release;
+  final VoidCallback onTap;
+  final VoidCallback onDismiss;
+
+  const _UpdateAvailableBanner({
+    required this.release,
+    required this.onTap,
+    required this.onDismiss,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppTheme.primarySoftOf(context).withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: AppTheme.primary.withValues(alpha: 0.35),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.system_update_rounded,
+            size: 18,
+            color: AppTheme.primaryTextOf(context),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: InkWell(
+              onTap: onTap,
+              child: Text(
+                'Update ${release.tagName} tersedia (${release.apkSizeMb.toStringAsFixed(1)} MB) · Ketuk untuk pasang',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.inkPrimaryOf(context),
+                ),
+              ),
+            ),
+          ),
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+            icon: Icon(
+              Icons.close_rounded,
+              size: 16,
+              color: AppTheme.inkSecondaryOf(context),
+            ),
+            onPressed: onDismiss,
           ),
         ],
       ),
